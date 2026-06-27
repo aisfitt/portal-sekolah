@@ -73,12 +73,12 @@ def index():
 #
 # LOGIKA PROPOSISI (Aljabar Boolean):
 #   p = semua kolom sudah diisi
-#   t = username terdaftar di database
-#   q = password yang diinput cocok (sesuai hash)   <- dicek PERTAMA
-#   r = role yang dipilih sesuai dengan akun         <- dicek KEDUA
-#   s = akun dalam keadaan aktif
+#   q = username terdaftar di database
+#   r = password yang diinput cocok (sesuai hash)
+#   s = role yang dipilih sesuai dengan akun
+#   t = akun dalam keadaan aktif
 #
-#   L = p ∧ t ∧ q ∧ r ∧ s
+#   L = p ∧ q ∧ r ∧ s ∧ t
 #   Login HANYA berhasil jika L bernilai TRUE
 #   (artinya kelima proposisi harus benar semua)
 # ----------------------------------------------------------
@@ -92,22 +92,22 @@ def login():
     # --- Proposisi p: semua kolom terisi ---
     p = bool(username) and bool(password) and bool(role)
 
-    # --- Proposisi t: username terdaftar di database ---
+    # --- Proposisi q: username terdaftar di database ---
     # (hanya dicek jika p True, supaya tidak ada error lookup data kosong)
     user = DATABASE.get(username) if p else None
     q = user is not None
 
-    # --- Proposisi q: password cocok dengan hash di database ---
+    # --- Proposisi r: password cocok dengan hash di database ---
     r = q and (user["password"] == hash_password(password))
 
-    # --- Proposisi r: role sesuai dengan akun ---
+    # --- Proposisi s: role sesuai dengan akun ---
     s = q and r and (user["role"] == role)
 
-    # --- Proposisi s: akun dalam keadaan aktif ---
-    t = q and r and s and user["aktif"]
+    # --- Proposisi t: akun dalam keadaan aktif ---
+    t = s and user["aktif"]
 
     # ----------------------------------------------------------
-    # KONJUNGSI UTAMA: L = p ∧ t ∧ q ∧ r ∧ s
+    # KONJUNGSI UTAMA: L = p ∧ q ∧ r ∧ s ∧ t
     # ----------------------------------------------------------
     L = p and q and r and s and t
 
@@ -122,7 +122,7 @@ def login():
             pesan = "Password salah."
         elif not s:
             pesan = "Role tidak sesuai dengan akun ini."
-        else:  # not s
+        else:  # not t -> akun nonaktif
             pesan = "Akun kamu nonaktif. Hubungi administrator."
 
         return jsonify({"ok": False, "pesan": pesan})
@@ -196,7 +196,6 @@ def logout():
 
 # ----------------------------------------------------------
 # JALANKAN SERVER
-# debug=True -> error ditampilkan di browser (khusus development)
 # ----------------------------------------------------------
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
