@@ -9,6 +9,8 @@ File ini mengurus:
   - Hak akses per role
 """
 
+import os
+
 from flask import Flask, render_template, request, jsonify, session
 import hashlib       # untuk hashing password
 import random        # untuk generate kode OTP
@@ -197,4 +199,4 @@ def logout():
 # debug=True -> error ditampilkan di browser (khusus development)
 # ----------------------------------------------------------
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
